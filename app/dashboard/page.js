@@ -14,18 +14,13 @@ import {
 } from "lucide-react";
 import { verifyAllowedUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { readDashboard } from "@/lib/dashboard-read.mjs";
 import QuickShorten from "./QuickShorten";
 import CopyButton from "./urls/CopyButton";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
-  const { authorized, userId } = await verifyAllowedUser();
-
-  if (!authorized) {
-    redirect(userId ? "/unauthorized" : "/sign-in");
-  }
-
+async function loadOverview(userId) {
   const userFilter = userId
     ? {
         OR: [{ userId }, { userId: null }, { userId: "" }],
@@ -69,6 +64,28 @@ export default async function DashboardPage() {
     },
   });
 
+  return { totalUrls, totalClicks, totalLeads, topUrl, recentUrls };
+}
+
+export default async function DashboardPage() {
+  const { authorized, userId } = await verifyAllowedUser();
+
+  if (!authorized) {
+    redirect(userId ? "/unauthorized" : "/sign-in");
+  }
+
+  const overview = await readDashboard(() => loadOverview(userId));
+  if (!overview) {
+    return (
+      <div role="alert" className="mx-auto max-w-6xl px-6 py-8">
+        <h1 className="text-2xl font-bold">Dashboard temporarily unavailable</h1>
+        <p className="my-3">We couldn't connect to the database. Please try again.</p>
+        <a href="/dashboard" className="underline">Retry dashboard</a>
+      </div>
+    );
+  }
+
+  const { totalUrls, totalClicks, totalLeads, topUrl, recentUrls } = overview;
   const avgClicks = totalUrls > 0 ? (totalClicks / totalUrls).toFixed(1) : "0";
 
   return (
