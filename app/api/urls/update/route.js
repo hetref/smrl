@@ -79,7 +79,8 @@ export async function PATCH(request) {
 
     // Check if the URL exists
     const existingUrl = await prisma.shortUrl.findUnique({
-      where: { id }
+      where: { id },
+      select: { userId: true },
     });
 
     if (!existingUrl) {
@@ -100,7 +101,8 @@ export async function PATCH(request) {
     // Check if new slug is already in use (by a different URL)
     if (newSlug) {
       const slugInUse = await prisma.shortUrl.findUnique({
-        where: { slug: newSlug }
+        where: { slug: newSlug },
+        select: { id: true },
       });
 
       if (slugInUse && slugInUse.id !== id) {

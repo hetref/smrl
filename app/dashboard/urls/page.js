@@ -23,6 +23,7 @@ export default async function UrlsPage() {
   // Fetch all URLs with lead counts ordered by creation date
   const urls = await prisma.shortUrl.findMany({
     where: userFilter,
+    omit: { passwordSalt: true, updatedAt: true, userId: true },
     include: {
       _count: {
         select: {

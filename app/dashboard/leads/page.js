@@ -25,14 +25,16 @@ export default async function CumulativeLeadsPage() {
     where: {
       ShortUrl: userFilter,
     },
-    include: {
+    select: {
+      id: true,
+      email: true,
+      ip: true,
+      createdAt: true,
       ShortUrl: {
         select: {
           id: true,
           slug: true,
           leadTitle: true,
-          targetUrl: true,
-          clicks: true,
         },
       },
     },
@@ -77,13 +79,11 @@ export default async function CumulativeLeadsPage() {
     id: lead.id,
     email: lead.email,
     ip: lead.ip,
-    userAgent: lead.userAgent,
     createdAt: lead.createdAt.toISOString(),
     shortUrl: {
       id: lead.ShortUrl?.id || "",
       slug: lead.ShortUrl?.slug || "",
       leadTitle: lead.ShortUrl?.leadTitle || "",
-      targetUrl: lead.ShortUrl?.targetUrl || "",
     },
   }));
 

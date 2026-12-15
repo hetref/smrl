@@ -24,8 +24,11 @@ export async function GET(request, { params }) {
 
     const url = await prisma.shortUrl.findUnique({
       where: { id },
-      include: {
+      select: {
+        userId: true,
+        slug: true,
         VerifiedLead: {
+          omit: { id: true, shortUrlId: true },
           orderBy: { createdAt: "desc" },
         },
       },
@@ -50,7 +53,7 @@ export async function GET(request, { params }) {
       ["Email", "Verified At", "IP Address", "User Agent"],
       ...url.VerifiedLead.map((lead) => [
         `"${lead.email.replace(/"/g, '""')}"`,
-        `"${new Date(lead.createdAt).toISOString()}"`,
+        `"${lead.createdAt.toISOString()}"`,
         `"${(lead.ip || "Unknown").replace(/"/g, '""')}"`,
         `"${(lead.userAgent || "Unknown").replace(/"/g, '""')}"`,
       ]),

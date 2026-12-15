@@ -92,7 +92,8 @@ export async function POST(request) {
 
       // Check if slug already exists
       const existing = await prisma.shortUrl.findUnique({
-        where: { slug: customSlug }
+        where: { slug: customSlug },
+        select: { id: true },
       });
 
       if (existing) {
@@ -109,7 +110,8 @@ export async function POST(request) {
       while (attempts < maxAttempts) {
         slug = generateSlug(6);
         const existing = await prisma.shortUrl.findUnique({
-          where: { slug }
+          where: { slug },
+          select: { id: true },
         });
 
         if (!existing) {

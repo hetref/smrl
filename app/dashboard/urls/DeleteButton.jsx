@@ -46,15 +46,17 @@ export default function DeleteButton({ id, slug, onDeleted }) {
         <Trash2 className="h-4 w-4" />
       </button>
 
-      <ConfirmModal
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        onConfirm={handleDelete}
-        isLoading={isDeleting}
-        title="Delete this short link?"
-        description={`This will permanently remove "/${slug}" and erase all associated click history and analytics. This action cannot be reversed.`}
-        confirmText="Delete Link"
-      />
+      {isOpen && (
+        <ConfirmModal
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+          onConfirm={handleDelete}
+          isLoading={isDeleting}
+          title="Delete this short link?"
+          description={`This will permanently remove "/${slug}" and erase all associated click history and analytics. This action cannot be reversed.`}
+          confirmText="Delete Link"
+        />
+      )}
     </>
   );
 }

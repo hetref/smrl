@@ -27,6 +27,12 @@ import QrModal from "./QrModal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { useToast } from "@/app/components/ToastContext";
 
+const linkDate = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
 export default function UrlsList({ initialUrls }) {
   const [urls, setUrls] = useState(initialUrls);
   const [search, setSearch] = useState("");
@@ -117,8 +123,19 @@ export default function UrlsList({ initialUrls }) {
     setUrls((prev) => prev.filter((u) => u.id !== id));
   };
 
+  const counts = useMemo(() => {
+    const totals = { active: 0, paused: 0, email: 0, protected: 0 };
+    for (const url of urls) {
+      if (url.isActive) totals.active++;
+      else totals.paused++;
+      if (url.requireEmail) totals.email++;
+      if (url.isPasswordProtected) totals.protected++;
+    }
+    return totals;
+  }, [urls]);
+
   const filteredUrls = useMemo(() => {
-    let result = [...urls];
+    let result = urls;
 
     // Status filter
     if (filterStatus === "active") {
@@ -142,15 +159,14 @@ export default function UrlsList({ initialUrls }) {
       );
     }
 
-    // Sort order
+    // The database already returns newest first, and filters preserve that order.
+    if (sortBy === "newest") return result;
+    if (result === urls) result = result.slice();
     result.sort((a, b) => {
       if (sortBy === "clicks") {
         return b.clicks - a.clicks;
       }
-      if (sortBy === "oldest") {
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      }
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     });
 
     return result;
@@ -255,7 +271,7 @@ export default function UrlsList({ initialUrls }) {
                   : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
               }`}
             >
-              Active ({urls.filter((u) => u.isActive).length})
+              Active ({counts.active})
             </button>
             <button
               type="button"
@@ -266,7 +282,7 @@ export default function UrlsList({ initialUrls }) {
                   : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
               }`}
             >
-              Email Gated ({urls.filter((u) => u.requireEmail).length})
+              Email Gated ({counts.email})
             </button>
             <button
               type="button"
@@ -277,7 +293,7 @@ export default function UrlsList({ initialUrls }) {
                   : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
               }`}
             >
-              Paused ({urls.filter((u) => !u.isActive).length})
+              Paused ({counts.paused})
             </button>
             <button
               type="button"
@@ -288,7 +304,7 @@ export default function UrlsList({ initialUrls }) {
                   : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
               }`}
             >
-              Protected ({urls.filter((u) => u.isPasswordProtected).length})
+              Protected ({counts.protected})
             </button>
           </div>
 
@@ -453,11 +469,7 @@ export default function UrlsList({ initialUrls }) {
 
                       {/* Created Date */}
                       <td className="px-6 py-4 whitespace-nowrap text-zinc-500 text-[11px] min-w-[120px]">
-                        {new Date(url.createdAt).toLocaleDateString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
+                        {linkDate.format(new Date(url.createdAt))}
                       </td>
 
                       {/* Actions Column */}

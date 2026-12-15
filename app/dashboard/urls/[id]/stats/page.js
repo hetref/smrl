@@ -22,12 +22,15 @@ export default async function UrlStatsPage({ params }) {
 
   const url = await prisma.shortUrl.findUnique({
     where: { id: urlId },
+    omit: { passwordSalt: true, updatedAt: true, leadTitle: true, expiresAt: true },
     include: {
       ClickLog: {
+        omit: { shortUrlId: true },
         orderBy: { createdAt: "desc" },
         take: 300,
       },
       VerifiedLead: {
+        omit: { shortUrlId: true, userAgent: true },
         orderBy: { createdAt: "desc" },
         take: 300,
       },
@@ -49,9 +52,7 @@ export default async function UrlStatsPage({ params }) {
     clicks: url.clicks,
     isPasswordProtected: !!url.passwordHash,
     requireEmail: !!url.requireEmail,
-    leadTitle: url.leadTitle || "",
     isActive: typeof url.isActive === "boolean" ? url.isActive : true,
-    expiresAt: url.expiresAt ? url.expiresAt.toISOString() : null,
     maxClicks: url.maxClicks,
     createdAt: url.createdAt.toISOString(),
   };
@@ -67,7 +68,6 @@ export default async function UrlStatsPage({ params }) {
     id: lead.id,
     email: lead.email,
     ip: lead.ip,
-    userAgent: lead.userAgent,
     createdAt: lead.createdAt.toISOString(),
   }));
 

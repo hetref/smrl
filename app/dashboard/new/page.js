@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import QRCode from "qrcode";
+import { generateQrDataUrl } from "@/lib/qr";
 import {
   ArrowLeft,
   Link2,
@@ -103,7 +103,7 @@ export default function NewUrlPage() {
       setResult(data);
       success("Short link created!", data.shortUrl);
 
-      QRCode.toDataURL(data.shortUrl, { width: 300, margin: 2 })
+      generateQrDataUrl(data.shortUrl, { width: 300, margin: 2 })
         .then((url) => setQrDataUrl(url))
         .catch(() => {});
 

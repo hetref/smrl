@@ -64,6 +64,22 @@ function cleanReferrer(ref) {
   }
 }
 
+const leadDate = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+const visitDate = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
 export default function StatsClientView({ url, logs, leads = [] }) {
   const [showQr, setShowQr] = useState(false);
   const [currentClicks, setCurrentClicks] = useState(url.clicks);
@@ -518,13 +534,7 @@ export default function StatsClientView({ url, logs, leads = [] }) {
                         </div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-zinc-500">
-                        {new Date(lead.createdAt).toLocaleString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {leadDate.format(new Date(lead.createdAt))}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap font-mono text-[11px] text-zinc-400">
                         {lead.ip ? `${lead.ip.slice(0, 15)}...` : "Anonymized"}
@@ -752,13 +762,7 @@ export default function StatsClientView({ url, logs, leads = [] }) {
                       className="transition-colors hover:bg-zinc-50/60 dark:hover:bg-zinc-800/30"
                     >
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-zinc-500">
-                        {new Date(log.createdAt).toLocaleString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          second: "2-digit",
-                        })}
+                        {visitDate.format(new Date(log.createdAt))}
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 truncate max-w-xs">
                         {cleanReferrer(log.referrer)}

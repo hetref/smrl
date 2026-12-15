@@ -33,17 +33,15 @@ export default async function DashboardPage() {
     : {};
 
   // Fetch metrics
-  const totalUrls = await prisma.shortUrl.count({
+  const metrics = await prisma.shortUrl.aggregate({
     where: userFilter,
-  });
-
-  const clicksAggregate = await prisma.shortUrl.aggregate({
-    where: userFilter,
+    _count: true,
     _sum: {
       clicks: true,
     },
   });
-  const totalClicks = clicksAggregate._sum.clicks || 0;
+  const totalUrls = metrics._count;
+  const totalClicks = metrics._sum.clicks || 0;
 
   // Captured leads total
   const totalLeads = await prisma.verifiedLead.count({
@@ -55,6 +53,7 @@ export default async function DashboardPage() {
   // Top performing link
   const topUrl = await prisma.shortUrl.findFirst({
     where: userFilter,
+    select: { slug: true, clicks: true },
     orderBy: {
       clicks: "desc",
     },
@@ -63,6 +62,7 @@ export default async function DashboardPage() {
   // Recent URLs
   const recentUrls = await prisma.shortUrl.findMany({
     where: userFilter,
+    select: { id: true, slug: true, targetUrl: true, clicks: true },
     take: 5,
     orderBy: {
       createdAt: "desc",

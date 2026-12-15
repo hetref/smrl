@@ -29,7 +29,6 @@ export async function GET(request, { params }) {
         expiresAt: true,
         passwordHash: true,
         requireEmail: true,
-        leadTitle: true,
         isActive: true,
       },
     });
@@ -100,6 +99,7 @@ export async function GET(request, { params }) {
       try {
         await prisma.$transaction([
           prisma.shortUrl.update({
+            select: { id: true },
             where: { id: record.id },
             data: {
               clicks: {
@@ -108,6 +108,7 @@ export async function GET(request, { params }) {
             },
           }),
           prisma.clickLog.create({
+            select: { id: true },
             data: {
               shortUrlId: record.id,
               referrer: referrer || null,

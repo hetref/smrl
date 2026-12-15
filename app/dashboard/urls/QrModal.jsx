@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
+import { generateQrDataUrl } from "@/lib/qr";
 import { Download, Copy, Check, X, ExternalLink, QrCode as QrIcon } from "lucide-react";
 import { useToast } from "@/app/components/ToastContext";
 
@@ -15,7 +15,7 @@ export default function QrModal({ isOpen, onClose, slug, targetUrl }) {
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       const fullUrl = `${origin}/r/${slug}`;
 
-      QRCode.toDataURL(fullUrl, {
+      generateQrDataUrl(fullUrl, {
         width: 400,
         margin: 2,
         color: {

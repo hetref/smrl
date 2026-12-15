@@ -31,6 +31,7 @@ export async function GET(request) {
 
     const leads = await prisma.verifiedLead.findMany({
       where: whereClause,
+      omit: { id: true, shortUrlId: true },
       include: {
         ShortUrl: {
           select: {
@@ -53,7 +54,7 @@ export async function GET(request) {
         `"/${lead.ShortUrl?.slug || ""}"`,
         `"${(lead.ShortUrl?.leadTitle || "Default").replace(/"/g, '""')}"`,
         `"${(lead.ShortUrl?.targetUrl || "").replace(/"/g, '""')}"`,
-        `"${new Date(lead.createdAt).toISOString()}"`,
+        `"${lead.createdAt.toISOString()}"`,
         `"${(lead.ip || "Unknown").replace(/"/g, '""')}"`,
         `"${(lead.userAgent || "Unknown").replace(/"/g, '""')}"`,
       ]),

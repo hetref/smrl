@@ -12,7 +12,8 @@ export async function POST(request) {
 
     // Find short URL
     const shortUrl = await prisma.shortUrl.findUnique({
-      where: { slug }
+      where: { slug },
+      select: { id: true },
     });
 
     // Silently fail if not found
@@ -23,6 +24,7 @@ export async function POST(request) {
     // Increment clicks and create log entry in a transaction
     await prisma.$transaction([
       prisma.shortUrl.update({
+        select: { id: true },
         where: { id: shortUrl.id },
         data: {
           clicks: {
@@ -31,6 +33,7 @@ export async function POST(request) {
         }
       }),
       prisma.clickLog.create({
+        select: { id: true },
         data: {
           shortUrlId: shortUrl.id,
           referrer: referrer || null,

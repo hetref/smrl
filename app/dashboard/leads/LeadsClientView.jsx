@@ -20,6 +20,14 @@ import {
 } from "lucide-react";
 import { useToast } from "@/app/components/ToastContext";
 
+const leadDate = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 export default function LeadsClientView({ initialLeads, gatedLinks }) {
   const [leads, setLeads] = useState(initialLeads);
   const [search, setSearch] = useState("");
@@ -37,9 +45,9 @@ export default function LeadsClientView({ initialLeads, gatedLinks }) {
   };
 
   const handleCopyAllEmails = () => {
-    const emailList = Array.from(new Set(filteredLeads.map((l) => l.email))).join(", ");
-    navigator.clipboard.writeText(emailList);
-    success("All emails copied!", `${Array.from(new Set(filteredLeads.map((l) => l.email))).length} unique email addresses copied to clipboard.`);
+    const emails = Array.from(new Set(filteredLeads.map((l) => l.email)));
+    navigator.clipboard.writeText(emails.join(", "));
+    success("All emails copied!", `${emails.length} unique email addresses copied to clipboard.`);
   };
 
   // Compute unique emails count
@@ -49,7 +57,7 @@ export default function LeadsClientView({ initialLeads, gatedLinks }) {
 
   // Filter and sort leads
   const filteredLeads = useMemo(() => {
-    let result = [...leads];
+    let result = leads;
 
     // Link filter
     if (selectedLinkId !== "all") {
@@ -78,15 +86,14 @@ export default function LeadsClientView({ initialLeads, gatedLinks }) {
       });
     }
 
-    // Sorting
+    // The database already returns newest first, and filters preserve that order.
+    if (sortBy === "latest") return result;
+    if (result === leads) result = result.slice();
     result.sort((a, b) => {
-      if (sortBy === "oldest") {
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      }
       if (sortBy === "email") {
         return a.email.localeCompare(b.email);
       }
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     });
 
     return result;
@@ -420,13 +427,7 @@ export default function LeadsClientView({ initialLeads, gatedLinks }) {
 
                     {/* Timestamp */}
                     <td className="px-6 py-4 whitespace-nowrap font-mono text-[11px] text-zinc-500">
-                      {new Date(lead.createdAt).toLocaleString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {leadDate.format(new Date(lead.createdAt))}
                     </td>
 
                     {/* Client IP */}

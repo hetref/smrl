@@ -100,7 +100,8 @@ export async function DELETE(request, { params }) {
 
     // Check existing URL
     const existingUrl = await prisma.shortUrl.findUnique({
-      where: { id }
+      where: { id },
+      select: { userId: true },
     });
 
     if (!existingUrl) {
@@ -120,7 +121,8 @@ export async function DELETE(request, { params }) {
 
     // Cascade delete handles ClickLog, VerifiedLead, EmailOtp
     await prisma.shortUrl.delete({
-      where: { id }
+      where: { id },
+      select: { userId: true },
     });
 
     // Revalidate dashboard pages
